@@ -2,6 +2,8 @@
 
 **Revive broken tutorial projects and understand every fix.**
 
+Live demo : https://code-revive.netlify.app/
+
 
 ## Problem
 Learners follow a tutorial correctly, but the project fails because libraries or setup have changed. Copying an AI answer may fix it without teaching them anything.
