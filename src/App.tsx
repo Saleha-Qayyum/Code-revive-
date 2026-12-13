@@ -10,7 +10,9 @@ import {
   type Diagnosis,
   type RecoverRequest,
   type VerifyResult,
+  isSampleMode,
 } from "./lib/recoverClient";
+import { Callout } from "./components/ui/Callout";
 import { DashboardScreen } from "./screens/DashboardScreen";
 import { DiagnosisScreen } from "./screens/DiagnosisScreen";
 import { InvestigationScreen } from "./screens/InvestigationScreen";
@@ -148,9 +150,11 @@ export default function App() {
               <p className="font-heading text-[0.9375rem] leading-none font-semibold tracking-tight text-foreground">
                 CodeRevive
               </p>
-              <p className="mt-1 truncate text-[0.6875rem] text-muted-foreground">
-                {request ? request.repoUrl.replace(/^https:\/\/github\.com\//, "") : "Reproduce · Diagnose · Verify"}
-              </p>
+              {request && (
+                <p className="mt-1 truncate text-[0.6875rem] text-muted-foreground">
+                  {request.repoUrl.replace(/^https:\/\/github\.com\//, "")}
+                </p>
+              )}
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2.5">
@@ -164,6 +168,12 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {isSampleMode && (
+          <Callout tone="warning" title="Sample mode" className="mb-6">
+            The recover service isn't connected in this build, so every result shown is sample data,
+            not a real sandbox run. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to run real analyses.
+          </Callout>
+        )}
         {showRail && request ? (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <StageRail
@@ -223,7 +233,9 @@ export default function App() {
       <footer className="border-t border-border">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
           <p className="max-w-3xl text-[0.75rem] leading-relaxed text-muted-foreground">
-            Every result on this page comes from a real sandbox run — nothing is prepared or replayed.
+            {isSampleMode
+              ? "Sample mode: results on this page are illustrative sample data until the recover service is connected."
+              : "Every result on this page comes from a real sandbox run — nothing is prepared or replayed."}
             The credentials that make it work (Sandcovery, Gemini, GitHub) live only as server-side
             secrets and are never sent to this app.
           </p>

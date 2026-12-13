@@ -17,6 +17,10 @@
  */
 
 import { getSupabase, isSupabaseConfigured, MISSING_CONFIG_MESSAGE } from "./supabaseClient";
+import { sampleDiagnose, sampleExplain, sampleVerify } from "./sampleRecover";
+
+/** True when the build has no Supabase config, so labelled sample data is shown instead. */
+export const isSampleMode = !isSupabaseConfigured;
 
 /** The published slug of the `recover-project` function. */
 export const RECOVER_FUNCTION_SLUG = "recover-function";
@@ -148,6 +152,7 @@ async function call<T>(payload: Record<string, unknown>): Promise<T> {
 
 /** Clones the repo in a fresh sandbox, installs, builds and tests it. */
 export async function diagnoseProject(repoUrl: string, tutorialDate: string): Promise<DiagnoseResult> {
+  if (isSampleMode) return sampleDiagnose(repoUrl);
   const data = await call<{
     commit?: unknown;
     passed?: unknown;
@@ -169,6 +174,7 @@ export async function explainFailure(
   logs: LogEntry[],
   context: string,
 ): Promise<Diagnosis> {
+  if (isSampleMode) return sampleExplain();
   const data = await call<{ diagnosis?: Partial<Diagnosis> }>({
     action: "explain",
     tutorial,
@@ -203,6 +209,7 @@ export async function verifyFix(
   commit: string,
   files: ProposedFile[],
 ): Promise<VerifyResult> {
+  if (isSampleMode) return sampleVerify(files);
   const data = await call<{ passed?: unknown; logs?: unknown }>({
     action: "verify",
     repoUrl,
